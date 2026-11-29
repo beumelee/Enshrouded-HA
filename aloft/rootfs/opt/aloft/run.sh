@@ -99,12 +99,19 @@ prepare_dirs() {
     else
         cp /etc/machine-id "$DATA_DIR/machine-id"
     fi
-    if [[ -d "$STEAMCMD_PATH/config" && ! -L "$STEAMCMD_PATH/config" ]]; then
-        cp -an "$STEAMCMD_PATH/config/." "$STEAMCMD_STATE/" 2>/dev/null
-        rm -rf "$STEAMCMD_PATH/config"
-    fi
-    ln -sfn "$STEAMCMD_STATE" "$STEAMCMD_PATH/config"
-    chown -h steam:steam "$STEAMCMD_PATH/config"
+    # SteamCMD legt config.vdf (Login-Token) je nach Version unter steamcmd/config
+    # oder ~/Steam/config ab -> beide auf denselben dauerhaften Ordner zeigen lassen
+    local cfg
+    for cfg in "$STEAMCMD_PATH/config" "$HOME/Steam/config"; do
+        as_steam mkdir -p "$(dirname "$cfg")"
+        if [[ -d "$cfg" && ! -L "$cfg" ]]; then
+            cp -an "$cfg/." "$STEAMCMD_STATE/" 2>/dev/null
+            rm -rf "$cfg"
+        fi
+        ln -sfn "$STEAMCMD_STATE" "$cfg"
+        chown -h steam:steam "$cfg"
+    done
+    chown -R steam:steam "$STEAMCMD_STATE"
 
     if ! awk -F: '/^cpu MHz/ && $2 + 0 > 0 { found = 1 } END { exit !found }' /proc/cpuinfo; then
         export CPU_MHZ=1500.000
