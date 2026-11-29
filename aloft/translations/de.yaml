@@ -1,0 +1,59 @@
+configuration:
+  steam_username:
+    name: Steam-Benutzername
+    description: >-
+      Login-Name (nicht Anzeigename) eines Steam-Kontos, das Aloft besitzt. Ohne
+      das lässt sich Aloft nicht herunterladen.
+  steam_password:
+    name: Steam-Passwort
+    description: >-
+      Nur für die erste Anmeldung nötig. Danach merkt sich SteamCMD die Anmeldung,
+      und du kannst das Feld wieder leeren (steht so auch im Log).
+  steam_guard_code:
+    name: Steam-Guard-Code (optional)
+    description: >-
+      Nur bei Steam Guard per E-Mail. Mit der Steam-App am Handy einfach die Anmeldung
+      dort bestätigen und dieses Feld leer lassen.
+  server_name:
+    name: Servername
+    description: Name im Server-Browser. Keine Leerzeichen (Aloft unterstützt sie nicht).
+  world_name:
+    name: Weltname
+    description: >-
+      Name des Spielstands (nur Buchstaben und Ziffern). Gibt es die Welt noch nicht,
+      wird sie beim Start erzeugt.
+  island_count:
+    name: Inselmenge (neue Welt)
+    description: Nur beim Erzeugen einer neuen Welt. Später nicht mehr änderbar.
+  corruption_count:
+    name: Verderbnis (neue Welt)
+    description: Nur beim Erzeugen einer neuen Welt. Später nicht mehr änderbar.
+  creative:
+    name: Kreativmodus (neue Welt)
+    description: Nur beim Erzeugen einer neuen Welt.
+  max_players:
+    name: Spielerplätze
+    description: Maximal 8 (Grenze von Aloft).
+  visible:
+    name: Im Server-Browser anzeigen
+    description: >-
+      Aus = nur über den Friend Code erreichbar (Aloft hat kein Server-Passwort,
+      das ist also dein Schutz vor Fremden).
+  private_islands:
+    name: Private Heimatinseln
+    description: Schützt die Heimatinseln der Spieler vor anderen.
+  admin_steam_ids:
+    name: Admin-SteamIDs (optional)
+    description: SteamID64 (17 Ziffern), mehrere durch Leerzeichen getrennt.
+  server_port:
+    name: Server-Port
+    description: Fester Port, damit er sich bei Bedarf tunneln lässt (z. B. playit.gg).
+  notify_friend_code:
+    name: Friend Code melden
+    description: Schickt den Friend Code nach jedem Start als Benachrichtigung an Home Assistant.
+  auto_update:
+    name: Automatische Updates
+    description: Prüft bei jedem Start der App, ob es eine neue Aloft-Version gibt.
+  memory_limit_gb:
+    name: RAM-Limit (GB)
+    description: Wird es dauerhaft überschritten, startet der Server neu.

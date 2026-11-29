@@ -38,3 +38,9 @@ Alle Details, auch zur FRITZ!Box und zu DS-Lite, stehen in
 - Der Proton-Aufbau orientiert sich an
   [jsknnr/enshrouded-server](https://github.com/jsknnr/enshrouded-server) (MIT-Lizenz).
 - Kein offizielles Produkt von Keen Games oder Home Assistant.
+
+## Aloft
+
+Der Ordner `aloft/` enthält zusätzlich einen **Aloft Dedicated Server** (Steam-App 1660080,
+braucht ein Steam-Konto, das Aloft besitzt). Er startet nicht automatisch mit und ist zum
+Betrieb im Wechsel mit Enshrouded gedacht. Anleitung: [aloft/DOCS.md](aloft/DOCS.md).

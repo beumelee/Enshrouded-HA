@@ -1,0 +1,49 @@
+configuration:
+  steam_username:
+    name: Steam username
+    description: Login name of a Steam account that owns Aloft (required to download the game).
+  steam_password:
+    name: Steam password
+    description: Only needed for the first login. SteamCMD remembers the login afterwards; you can clear this field then.
+  steam_guard_code:
+    name: Steam Guard code (optional)
+    description: Only for e-mail Steam Guard. With the mobile app, just approve the login there.
+  server_name:
+    name: Server name
+    description: Name in the server browser. No spaces.
+  world_name:
+    name: World name
+    description: Save name (letters and digits). Created on start if it does not exist.
+  island_count:
+    name: Island amount (new world)
+    description: Only used when a new world is created.
+  corruption_count:
+    name: Corruption (new world)
+    description: Only used when a new world is created.
+  creative:
+    name: Creative mode (new world)
+    description: Only used when a new world is created.
+  max_players:
+    name: Player slots
+    description: Up to 8.
+  visible:
+    name: Show in server browser
+    description: Off = reachable via friend code only (Aloft has no server password).
+  private_islands:
+    name: Private home islands
+    description: Protects players' home islands.
+  admin_steam_ids:
+    name: Admin SteamIDs (optional)
+    description: SteamID64s, separated by spaces.
+  server_port:
+    name: Server port
+    description: Fixed port so it can be tunneled if needed.
+  notify_friend_code:
+    name: Report friend code
+    description: Sends the friend code to Home Assistant as a notification after each start.
+  auto_update:
+    name: Automatic updates
+    description: Checks for a new Aloft version on every app start.
+  memory_limit_gb:
+    name: Memory limit (GB)
+    description: The server restarts if it stays above this limit.

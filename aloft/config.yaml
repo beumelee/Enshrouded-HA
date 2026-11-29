@@ -1,0 +1,58 @@
+name: Aloft Dedicated Server
+version: "0.1.0"
+slug: aloft
+url: https://github.com/beumelee/Enshrouded-HA
+description: >-
+  Dedizierter Aloft-Server (Steam) unter Proton. Friend Code als
+  Benachrichtigung in Home Assistant, Spielstände im Backup.
+arch:
+  - amd64
+startup: application
+# Läuft im Wechsel mit Enshrouded -> nicht automatisch mitstarten
+boot: manual
+stage: experimental
+# Zeit für sauberes Herunterfahren (Server speichert beim Beenden)
+timeout: 120
+# Aloft verbindet über Friend Code / Server-Browser; welchen Port es außer
+# serverport noch öffnet, ist nicht dokumentiert -> Host-Netzwerk
+host_network: true
+# Für die Friend-Code-Benachrichtigung
+homeassistant_api: true
+map:
+  - type: addon_config
+    read_only: false
+# Spieldateien und Proton-Prefix werden beim Start neu geladen -> nicht ins Backup
+backup_exclude:
+  - "*/steam_server"
+  - "*/proton_prefix"
+options:
+  steam_username: ""
+  server_name: AloftHomeServer
+  world_name: Aloft
+  island_count: normal
+  corruption_count: normal
+  creative: false
+  max_players: 8
+  visible: false
+  private_islands: false
+  server_port: 7777
+  notify_friend_code: true
+  auto_update: true
+  memory_limit_gb: 8
+schema:
+  steam_username: str
+  steam_password: password?
+  steam_guard_code: str?
+  server_name: match(^[A-Za-z0-9_-]{1,40}$)
+  world_name: match(^[A-Za-z0-9]{1,20}$)
+  island_count: list(0|1|2|normal|big|huge)
+  corruption_count: list(none|little|normal|lots|shrooms)
+  creative: bool
+  max_players: int(1,8)
+  visible: bool
+  private_islands: bool
+  admin_steam_ids: str?
+  server_port: port
+  notify_friend_code: bool
+  auto_update: bool
+  memory_limit_gb: int(2,32)
