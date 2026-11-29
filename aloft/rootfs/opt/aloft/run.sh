@@ -159,48 +159,63 @@ installed_build() {
         "$SERVER_DIR/steamapps/appmanifest_${STEAM_APP_ID}.acf" 2>/dev/null
 }
 
-update_server() {
-    info "Lade/prüfe Aloft über SteamCMD als ${STEAM_USERNAME} (der erste Download dauert einige Minuten) ..."
-    local login=(+login "$STEAM_USERNAME")
-    if [[ -n "$STEAM_PASSWORD" ]]; then
-        login+=("$STEAM_PASSWORD")
-        [[ -n "$STEAM_GUARD_CODE" ]] && login+=("$STEAM_GUARD_CODE")
+# Ein SteamCMD-Lauf mit den übergebenen Login-Argumenten.
+# Rückgabe: 0 ok, 2 Steam Guard/Login abgelehnt, 3 falsches Passwort, 4 Spiel nicht im Besitz, 1 sonst
+steamcmd_run() {
+    local out rc
+    out=$(mktemp)
+    as_steam "$STEAMCMD" +@sSteamCmdForcePlatformType windows \
+        +force_install_dir "$SERVER_DIR" "$@" \
+        +app_update "$STEAM_APP_ID" validate +quit 2>&1 | tee "$out"
+    rc=${PIPESTATUS[0]}
+    if (( rc == 0 )) && [[ -f "$SERVER_DIR/$SERVER_EXE" ]]; then rc=0
+    elif grep -qiE "Invalid Password|InvalidPassword" "$out"; then rc=3
+    elif grep -qiE "No subscription|not subscribed|Missing license" "$out"; then rc=4
+    elif grep -qiE "Steam Guard|Two-factor|TwoFactor|confirmation|AccountLogonDenied|Login Failure|Cached credentials not found|password" "$out"; then rc=2
+    else rc=1
     fi
-    info "Falls Steam Guard aktiv ist: Anmeldung in der Steam-App am Handy bestätigen" \
-         "(oder den Code aus der E-Mail als steam_guard_code eintragen und neu starten)"
+    rm -f "$out"
+    return $rc
+}
 
-    local attempt out rc
-    for attempt in 1 2; do
-        out=$(mktemp)
-        as_steam "$STEAMCMD" +@sSteamCmdForcePlatformType windows \
-            +force_install_dir "$SERVER_DIR" "${login[@]}" \
-            +app_update "$STEAM_APP_ID" validate +quit 2>&1 | tee "$out"
-        rc=${PIPESTATUS[0]}
-        if (( rc == 0 )) && [[ -f "$SERVER_DIR/$SERVER_EXE" ]]; then
-            rm -f "$out"
-            info "Aloft-Build $(installed_build) ist installiert"
-            if [[ -n "$STEAM_PASSWORD" ]]; then
-                info "Steam-Anmeldung ist gespeichert. Du kannst steam_password (und steam_guard_code) jetzt aus den Optionen löschen."
-            fi
+has_cached_login() {
+    grep -qs "ConnectCache" "$STEAMCMD_STATE/config.vdf"
+}
+
+# Rückgabe 0 = aktuell, sonst fehlgeschlagen (Grund steht im Log)
+update_server() {
+    info "Lade/prüfe Aloft über SteamCMD als ${STEAM_USERNAME} ..."
+    local rc
+    # 1. Gespeicherte Anmeldung: kommt ohne Steam-Guard-Anfrage aus
+    if has_cached_login; then
+        steamcmd_run +login "$STEAM_USERNAME"; rc=$?
+        if (( rc == 0 )); then
+            info "Aloft-Build $(installed_build) ist installiert (gespeicherte Steam-Anmeldung)"
             return 0
         fi
-        if grep -qiE "Invalid Password|InvalidPassword" "$out"; then
-            rm -f "$out"; fatal "Steam: Benutzername oder Passwort falsch"
-        fi
-        if grep -qiE "Steam Guard|Two-factor|TwoFactor|AccountLogonDenied|Login Failure" "$out"; then
-            rm -f "$out"
-            [[ -z "$STEAM_PASSWORD" ]] && fatal "Gespeicherte Steam-Anmeldung ist abgelaufen - steam_password wieder eintragen und neu starten"
-            fatal "Steam Guard: Anmeldung in der Steam-App bestätigen oder den E-Mail-Code als steam_guard_code eintragen, dann neu starten"
-        fi
-        if grep -qiE "No subscription|not subscribed|Missing license" "$out"; then
-            rm -f "$out"; fatal "Das Steam-Konto ${STEAM_USERNAME} besitzt Aloft nicht"
-        fi
-        rm -f "$out"
-        warn "SteamCMD-Update fehlgeschlagen (Versuch ${attempt}/2)"
-        (( STOP_REQUESTED )) && return 1
-        rm -f "$SERVER_DIR/steamapps/appmanifest_${STEAM_APP_ID}.acf"
-        pause 10
-    done
+        (( rc == 4 )) && { warn "Das Steam-Konto ${STEAM_USERNAME} besitzt Aloft nicht"; return 1; }
+        warn "Gespeicherte Steam-Anmeldung funktioniert nicht (mehr)"
+    fi
+    # 2. Mit Passwort (+ ggf. E-Mail-Code); löst bei Handy-Authenticator eine Anfrage aus
+    if [[ -z "$STEAM_PASSWORD" ]]; then
+        warn "Kein steam_password gesetzt - für eine neue Anmeldung Passwort eintragen und neu starten"
+        return 1
+    fi
+    local login=(+login "$STEAM_USERNAME" "$STEAM_PASSWORD")
+    [[ -n "$STEAM_GUARD_CODE" ]] && login+=("$STEAM_GUARD_CODE")
+    warn ">>> Steam Guard: Anmeldung JETZT in der Steam-App am Handy bestätigen (ca. 1 Minute Zeit) <<<"
+    notify "Aloft: Steam-Anmeldung bestätigen" "Bitte jetzt in der Steam-App am Handy die Anmeldung bestätigen (ca. 1 Minute Zeit)."
+    steamcmd_run "${login[@]}"; rc=$?
+    case $rc in
+        0) info "Aloft-Build $(installed_build) ist installiert"
+           info "Steam-Anmeldung ist gespeichert. steam_password kannst du jetzt aus den Optionen löschen."
+           return 0 ;;
+        3) warn "Steam: Benutzername oder Passwort falsch" ;;
+        4) warn "Das Steam-Konto ${STEAM_USERNAME} besitzt Aloft nicht" ;;
+        2) warn "Steam Guard nicht bestätigt - in der Steam-App bestätigen oder E-Mail-Code als steam_guard_code eintragen, dann neu starten" ;;
+        *) warn "SteamCMD-Update fehlgeschlagen"
+           rm -f "$SERVER_DIR/steamapps/appmanifest_${STEAM_APP_ID}.acf" ;;
+    esac
     return 1
 }
 

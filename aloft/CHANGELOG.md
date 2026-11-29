@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3
+
+- Nutzt zuerst die gespeicherte Steam-Anmeldung: kein Steam-Guard-Popup mehr bei jedem Start,
+  auch wenn steam_password noch eingetragen ist.
+- Schlägt der Login fehl, startet der Server mit der vorhandenen Version statt abzubrechen.
+- Steam-Guard-Anfrage wird zusätzlich als HA-Benachrichtigung gemeldet.
+- Standard-RAM-Limit 10 GB (eine frische Welt braucht schon gut 6 GB).
+
 ## 0.1.2
 
 - Steam-Anmeldung bleibt nach App-Updates erhalten (auch ~/Steam/config wird gesichert).
