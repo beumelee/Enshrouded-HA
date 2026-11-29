@@ -33,6 +33,8 @@ RUN groupadd -g 10000 steam \
         procps \
         python3 \
         winbind \
+        xauth \
+        xvfb \
     && echo "en_US.UTF-8 UTF-8" > /etc/locale.gen \
     && locale-gen \
     && rm -f /etc/machine-id \

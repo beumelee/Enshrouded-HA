@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Virtueller Bildschirm (Xvfb): Unity brach unter Wine mit "Failed to create batch
+  mode window" ab, bevor die Welt erzeugt wurde.
+
 ## 0.1.0
 
 - Erste Version: Aloft (Steam-App 1660080) per SteamCMD mit Steam-Login, Servermodus

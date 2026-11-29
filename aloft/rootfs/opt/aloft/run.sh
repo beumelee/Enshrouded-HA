@@ -24,6 +24,8 @@ STARTUP_TIMEOUT=900
 CREATE_TIMEOUT=1800
 MEMORY_STRIKES=3
 
+XVFB_DISPLAY=":99"
+
 STOP_REQUESTED=0
 SERVER_PID=""
 TAIL_PID=""
@@ -125,6 +127,24 @@ prepare_prefix() {
         rm -rf "$LOCALLOW/Aloft"
     fi
     as_steam ln -sfn "$GAME_DATA_DIR" "$LOCALLOW/Aloft"
+}
+
+# Unity erzeugt auch mit -batchmode ein (unsichtbares) Fenster. Unter Wine braucht das
+# einen X-Server, sonst: "Failed to create batch mode window". Xvfb läuft als root,
+# damit kill_wine (beendet alle steam-Prozesse) ihn nicht mitreißt.
+start_xvfb() {
+    export DISPLAY="$XVFB_DISPLAY"
+    if pgrep -x Xvfb >/dev/null; then
+        return 0
+    fi
+    rm -f "/tmp/.X${XVFB_DISPLAY#:}-lock" "/tmp/.X11-unix/X${XVFB_DISPLAY#:}"
+    Xvfb "$XVFB_DISPLAY" -screen 0 1024x768x24 -nolisten tcp -ac >/dev/null 2>&1 &
+    local i
+    for i in $(seq 1 20); do
+        [[ -S "/tmp/.X11-unix/X${XVFB_DISPLAY#:}" ]] && return 0
+        sleep 0.5
+    done
+    fatal "Virtueller Bildschirm (Xvfb) startet nicht"
 }
 
 installed_build() {
@@ -353,6 +373,7 @@ main() {
     echo "$STEAM_APP_ID" > "$SERVER_DIR/steam_appid.txt"
     chown steam:steam "$SERVER_DIR/steam_appid.txt"
 
+    start_xvfb
     prepare_prefix
     if ! world_exists; then
         create_world || exit 0
